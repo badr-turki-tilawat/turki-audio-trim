@@ -168,7 +168,11 @@ def verify(m,out):
         gl=s-(B[k-1][1] if k else 0)>=1.3 or k==0
         gr=(B[k+1][0] if k+1<len(B) else dur+9)-e>=1.3
         if gl and gr and e-s<=3.6: iso+=1
-    return {'v_marker_words':mk,'v_fatiha':len(fatiha_heads(VW)),'v_isolated_short':iso,'v_head':' '.join(t[:6]),'v_tail':' '.join(t[-6:]),'dur':round(dur,1)}
+    ctx=[]
+    for k,x in enumerate(t):
+        if ('اكبر' in x and (k>=1 and t[k-1] in('الله','اللهم') or 'الله' in x)) or (x=='سمع' and k+1<len(t) and t[k+1].startswith('حمد')):
+            ctx.append([round(VW[k][0],1),' '.join(t[max(0,k-4):k+5])])
+    return {'v_ctx':ctx,'v_marker_words':mk,'v_fatiha':len(fatiha_heads(VW)),'v_isolated_short':iso,'v_head':' '.join(t[:6]),'v_tail':' '.join(t[-6:]),'dur':round(dur,1)}
 def run(job,m,outdir,metadir):
     id_=job['id'];url=job['url'];mode=job.get('mode','fard')
     src=f'/tmp/w_{id_}.mp3';wav=f'/tmp/w_{id_}.wav'
