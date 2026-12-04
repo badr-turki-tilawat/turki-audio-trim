@@ -1,0 +1,55 @@
+name: trim
+on:
+  workflow_dispatch:
+    inputs:
+      jobs_file:
+        description: jobs file
+        required: true
+        default: jobs_fard.json
+      shards:
+        description: number of shards
+        required: true
+        default: '14'
+jobs:
+  trim:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install faster-whisper
+      - name: run shard
+        env:
+          THREADS: '3'
+          WMODEL: small
+        run: python3 trim.py "${{ inputs.jobs_file }}" ${{ matrix.k }} ${{ inputs.shards }} audio meta
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.k }}
+          path: |
+            audio
+            meta
+          retention-days: 2
+  publish:
+    needs: trim
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          merge-multiple: true
+      - name: commit
+        run: |
+          git config user.name 'trim-bot'
+          git config user.email 'trim-bot@users.noreply.github.com'
+          touch .nojekyll
+          git add .nojekyll audio meta
+          if git diff --cached --quiet; then echo nothing-to-commit; exit 0; fi
+          git commit -m "trim batch ${{ inputs.jobs_file }}"
+          git push origin main
