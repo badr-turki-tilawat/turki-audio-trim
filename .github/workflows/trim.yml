@@ -30,7 +30,7 @@ jobs:
         env:
           THREADS: '3'
           WMODEL: small
-        run: python3 trim.py "${{ inputs.jobs_file }}" ${{ matrix.k }} ${{ inputs.shards }} audio meta
+        run: rm -rf meta audio && python3 trim.py "${{ inputs.jobs_file }}" ${{ matrix.k }} ${{ inputs.shards }} audio meta
       - uses: actions/upload-artifact@v4
         with:
           name: shard-${{ matrix.k }}
