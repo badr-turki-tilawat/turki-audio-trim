@@ -56,4 +56,4 @@ jobs:
           git add .nojekyll audio meta
           if git diff --cached --quiet; then echo nothing-to-commit; exit 0; fi
           git commit -m "trim batch ${{ inputs.jobs_file }}"
-          git push origin main
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push origin main && break; sleep $((RANDOM%20+5)); done
