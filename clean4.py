@@ -33,9 +33,15 @@ def endbefore(W,t,lo):
     return last[1]+0.45 if t-last[1]>=3.0 else t-0.12
 def plan(W,dur):
     f1=first_fatiha(W)
-    if f1 is None: return None,'nofatiha'
-    st=max(0,f1-1.5)
-    sp=[s for s in C.spans(W) if s[0]>f1-0.3]
+    allsp=C.spans(W)
+    G0=groups([s for s in allsp if s[0]<120])
+    gend=G0[0][1] if G0 and G0[0][0]<100 else 0
+    if f1 is None or f1>gend+45:
+        f1=gend+2.0;st=gend+0.8
+    else:
+        st=max(0,f1-1.5)
+    f1=min(f1,st+30)
+    sp=[s for s in allsp if s[0]>st+0.3]
     G=groups(sp)
     T=[g for g in G if g[0]>f1+30]
     if len(T)<1: return None,'lt1'
@@ -43,8 +49,6 @@ def plan(W,dur):
     if not fat_at(W,t1[1]-1,55): return None,'nofat2'
     r2s=t1[1]
     cand=[g[0] for g in T[1:] if g[0]-r2s>40]
-    sm=smi(W,r2s+40)
-    if sm is not None: cand.append(sm)
     if not cand: return None,'noend'
     t2=min(cand)
     e1=endbefore(W,t1[0],f1)
