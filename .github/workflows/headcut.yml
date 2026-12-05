@@ -11,8 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: |
-          ffmpeg -v error -y -i "audio/${{ inputs.id }}.mp3" -ss ${{ inputs.seconds }} -c:a libmp3lame -q:a 3 /tmp/out.mp3
+          set -x
+          ffmpeg -y -i "audio/${{ inputs.id }}.mp3" -ss ${{ inputs.seconds }} -c:a libmp3lame -q:a 3 /tmp/out.mp3
           mv /tmp/out.mp3 "audio/${{ inputs.id }}.mp3"
       - run: |
           git config user.name trim-bot
