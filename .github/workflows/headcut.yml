@@ -6,6 +6,8 @@ on:
         required: true
       seconds:
         required: true
+permissions:
+  contents: write
 jobs:
   cut:
     runs-on: ubuntu-latest
