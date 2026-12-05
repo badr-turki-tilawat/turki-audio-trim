@@ -15,14 +15,34 @@ def trans(m,wav):
     return W
 def isk(w): return 'اكبر' in w or w in('الله','اللهم') or w in('اكبار',)
 def issm(w): return w in('سمع','سميع','سبيع','سمعا') or w.startswith('لمن') or w.startswith('حمده') or w.startswith('حميد') or w=='لمنحمده' or w=='حمد'
+KBS=('اكبر','اكبار','اكبرر')
+def isakbar(x): return x in KBS
 def spans(W):
     t=[w[2] for w in W];n=len(t);out=[];k=0
+    return _filter(W,_spans(W))
+def _filter(W,sp):
+    # drop lone 'akbar' hits embedded in continuous recitation (no pause either side, no 'Allah akbar' pair)
+    out=[]
+    for a,b,txt in sp:
+        words=txt.split()
+        if len(words)>=2 and not (len(words)==2 and words[0]!='الله' and words[0]!='اللهم' and words[1]!='اكبر'):
+            out.append((a,b,txt));continue
+        # find word indices inside span
+        idx=[i for i,w in enumerate(W) if w[0]>=a+0.1-0.01 and w[1]<=b-0.1+0.01]
+        if not idx: out.append((a,b,txt));continue
+        i0,i1=idx[0],idx[-1]
+        gb=(W[i0][0]-W[i0-1][1]) if i0>0 else 99
+        ga=(W[i1+1][0]-W[i1][1]) if i1+1<len(W) else 99
+        if gb>=0.5 or ga>=0.5: out.append((a,b,txt))
+    return out
+def _spans(W):
+    t=[w[2] for w in W];n=len(t);out=[];k=0
     while k<n:
-        if 'اكبر' in t[k] or (t[k] in('الله','اللهم') and k+1<n and 'اكبر' in t[k+1]):
+        if isakbar(t[k]) or (t[k] in('الله','اللهم') and k+1<n and isakbar(t[k+1])):
             s=k
             while s>0 and t[s-1] in('الله','اللهم') and W[k][0]-W[s-1][0]<4: s-=1
             e=k
-            while e+1<n and (('اكبر' in t[e+1]) or t[e+1] in('الله','اللهم') and e+2<n and 'اكبر' in t[e+2]): e+=1
+            while e+1<n and (isakbar(t[e+1]) or t[e+1] in('الله','اللهم') and e+2<n and isakbar(t[e+2])): e+=1
             # sami'a / rabbana
             j=e+1
             if j<n and issm(t[j]) or (j+1<n and t[j]=='الله' and issm(t[j+1])):
