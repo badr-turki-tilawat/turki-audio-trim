@@ -1,1 +1,1 @@
-{"id": "tc1010", "iters": 2, "removed": [[[441.9, 443.1, "اكبر"]], [[451.7, 460.4, "الله اكبر"], ["tail", 451.8]]], "fpos": [], "v_head": "واذا مسي الانسان ضر دعا ربه", "v_tail": "الدنيا ولعذاب الاخره لو كانوا يعلمون", "dur": 451.7, "left": 0, "tailcue": false, "ok": true, "changed": true}
+{"id": "tc1010", "iters": 0, "removed": [], "fpos": [], "v_head": "واذا مس الانسان ضر دعا ربه", "v_tail": "ولعذاب الاخره اكبر لو كانوا يعلمون", "dur": 462.4, "left": 0, "tailcue": false, "ok": true, "changed": false}
