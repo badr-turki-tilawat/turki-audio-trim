@@ -19,12 +19,29 @@ KBS=('اكبر','اكبار','اكبرر')
 def isakbar(x): return x in KBS
 def spans(W):
     t=[w[2] for w in W];n=len(t);out=[];k=0
-    return _filter(W,_spans(W))
+    return _filter(W,_merge(_spans(W)+_smspans(W)))
+SMV=set('الله لمن حمده حميده الحميده حميدا نيم ربنا ولك ولاك الحمد حمد حمينه لمالحمده لمنحمده والحمد'.split())
+SMX=('سمع','سنع','سبع','سميع','سبيع','سمعا')
+def _smspans(W):
+    t=[w[2] for w in W];n=len(t);out=[]
+    for k in range(n-2):
+        if t[k] in SMX and t[k+1]=='الله' and (t[k+2].startswith('لم') or t[k+2] in('نيم',)):
+            e=k+2
+            while e+1<n and W[e+1][0]-W[k][0]<6 and t[e+1] in SMV: e+=1
+            out.append((max(0,W[k][0]-0.15),W[e][1]+0.15,'sami '+' '.join(t[k:e+1])))
+    return out
+def _merge(sp):
+    out=[]
+    for a,b,x in sorted(sp):
+        if out and a<=out[-1][1]+0.05: out[-1]=(out[-1][0],max(out[-1][1],b),out[-1][2]+' | '+x)
+        else: out.append((a,b,x))
+    return out
 def _filter(W,sp):
     # drop lone 'akbar' hits embedded in continuous recitation (no pause either side, no 'Allah akbar' pair)
     out=[]
     for a,b,txt in sp:
         words=txt.split()
+        if 'sami' in txt: out.append((a,b,txt));continue
         if len(words)>=2 and not (len(words)==2 and words[0]!='الله' and words[0]!='اللهم' and words[1]!='اكبر'):
             out.append((a,b,txt));continue
         # find word indices inside span
